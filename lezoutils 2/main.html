@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur Pictogramme DSFR - Outil Ministère</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.10.2/dist/dsfr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.10.2/dist/utility/utility.min.css">
+    <script>
+      var theme = localStorage.getItem('scheme') || 'system';
+      if (theme === 'system') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-fr-theme', theme);
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header role="banner" class="fr-header">
+        <div class="fr-header__body">
+            <div class="fr-container">
+                <div class="fr-header__body-row">
+                    <div class="fr-header__brand fr-enlarge-link">
+                        <div class="fr-header__brand-top">
+                            <div class="fr-header__logo">
+                                <p class="fr-logo">
+                                    République<br>Française
+                                </p>
+                            </div>
+                        </div>
+                        <div class="fr-header__service">
+                            <a href="/" title="Accueil - Outil Design System">
+                                <p class="fr-header__service-title">Convertisseur Pictogramme DSFR</p>
+                            </a>
+                            <p class="fr-header__service-tagline">Outil interne pour designers et développeurs</p>
+                        </div>
+                    </div>
+                    <div class="fr-header__tools">
+                        <div class="fr-header__tools-links">
+                            <ul class="fr-btns-group">
+                                <li>
+                                    <button class="fr-btn--display fr-btn" aria-controls="fr-theme-modal"
+                                        data-fr-opened="false">
+                                        Paramètres d'affichage
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" id="content">
+        <div class="fr-container fr-py-4w">
+            
+            <a class="fr-btn fr-btn--secondary fr-icon-arrow-left-line fr-btn--icon-left fr-mb-4w" href="index.html">
+                Retour à l'accueil
+            </a>
+
+            <div class="fr-grid-row fr-grid-row--center">
+                <div class="fr-col-12 fr-col-lg-10">
+                    
+                    <div id="mainHeader" class="fr-mb-4w">
+                        <h1 class="fr-h3">Générateur de Pictogrammes compatibles</h1>
+                        <p class="fr-text--lead">
+                            Transformez vos fichiers SVG exportés (Figma, Illustrator) en format conforme au Design System de l'État.
+                        </p>
+                    </div>
+
+                    <div class="custom-drop-zone" id="dropZone">
+                        <p class="fr-text--lg fr-mb-1w"><strong>Glissez-déposez votre fichier SVG ici</strong></p>
+                        <p class="fr-text--sm fr-mb-2w">ou cliquez pour parcourir vos fichiers</p>
+                        <input type="file" id="fileInput" accept=".svg" style="display: none;">
+                        <button class="fr-btn fr-btn--secondary fr-btn--sm" onclick="document.getElementById('fileInput').click()">Parcourir</button>
+                    </div>
+
+                    <div id="colorMappingArea" class="fr-card fr-p-3w fr-mb-4w">
+                        <div class="fr-grid-row fr-grid-row--middle fr-mb-2w">
+                            <div class="fr-col">
+                                <h2 class="fr-h5 fr-m-0">Confirmation des couleurs</h2>
+                            </div>
+                            <div class="fr-col-auto">
+                                <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm" onclick="resetTool()">Annuler</button>
+                            </div>
+                        </div>
+                        <div id="colorList" class="fr-mb-2w"></div>
+                        <div class="fr-grid-row fr-grid-row--right">
+                            <button class="fr-btn" onclick="generateFinalSVG()">Générer le code SVG</button>
+                        </div>
+                    </div>
+
+                    <div id="resultArea" class="fr-mb-6w">
+                        
+                        <div class="fr-grid-row fr-grid-row--middle fr-mb-4w">
+                            <div class="fr-col">
+                                <h2 class="fr-h4 fr-m-0">Résultat</h2>
+                            </div>
+                            <div class="fr-col-auto">
+                                <button class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-refresh-line fr-btn--icon-left" onclick="resetTool()">Nouveau pictogramme</button>
+                            </div>
+                        </div>
+                        
+                        <div class="fr-grid-row fr-grid-row--gutters">
+                            
+                            <div class="fr-col-12 fr-col-md-5">
+                                <div class="box-header-align fr-mb-2w">
+                                    <label class="fr-label fr-text--bold fr-m-0" for="toggle-dark-mode">Aperçu fond sombre</label>
+                                    <div class="fr-toggle fr-m-0">
+                                        <input type="checkbox" class="fr-toggle__input" id="toggle-dark-mode">
+                                        <label class="fr-toggle__label" for="toggle-dark-mode" data-fr-checked-label="Activé" data-fr-unchecked-label=""></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="preview-svg-container">
+                                    <div id="svgPreview"></div>
+                                </div>
+                                <p class="fr-text--xs fr-mt-1w text-mention-grey">Aperçu rendu (80x80px)</p>
+                            </div>
+                            
+                            <div class="fr-col-12 fr-col-md-7">
+                                <div class="box-header-align fr-mb-2w">
+                                    <label class="fr-label fr-text--bold fr-m-0" for="outputCode">Code SVG généré</label>
+                                </div>
+                                
+                                <textarea class="fr-input custom-code-area fr-mb-2w" id="outputCode" readonly onclick="this.select()"></textarea>
+                                
+                                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                                    <button class="fr-btn fr-btn--secondary btn-square-icon" title="Copier le code" onclick="copyToClipboard()">
+                                        <span class="fr-icon-clipboard-line" aria-hidden="true"></span>
+                                    </button>
+                                    <button class="fr-btn btn-square-icon" title="Télécharger le SVG" onclick="downloadSVG()">
+                                        <span class="fr-icon-download-line" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <dialog id="fr-theme-modal" class="fr-modal" role="dialog" aria-labelledby="fr-theme-modal-title">
+        <div class="fr-container fr-container--fluid fr-container-md">
+            <div class="fr-grid-row fr-grid-row--center">
+                <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+                    <div class="fr-modal__body">
+                        <div class="fr-modal__header">
+                            <button class="fr-btn--close fr-btn" aria-controls="fr-theme-modal" title="Fermer">
+                                Fermer
+                            </button>
+                        </div>
+                        <div class="fr-modal__content">
+                            <h1 id="fr-theme-modal-title" class="fr-modal__title">
+                                Paramètres d’affichage
+                            </h1>
+                            <div id="fr-display" class="fr-display">
+                                <fieldset class="fr-fieldset" id="display-fieldset">
+                                    <legend class="fr-fieldset__legend--regular fr-fieldset__legend"
+                                        id="display-fieldset-legend">
+                                        Choisissez un thème pour personnaliser l’apparence du site.
+                                    </legend>
+
+                                    <div class="fr-fieldset__element">
+                                        <div class="fr-radio-group fr-radio-rich">
+                                            <input value="light" type="radio" id="fr-radios-theme-light"
+                                                name="fr-radios-theme">
+                                            <label class="fr-label" for="fr-radios-theme-light">Thème clair</label>
+                                            <div class="fr-radio-rich__pictogram">
+                                                <svg class="fr-artwork" aria-hidden="true" viewBox="0 0 80 80" width="80px" height="80px">
+                                                    <use class="fr-artwork-decorative" href="assets/sun.svg#artwork-decorative"></use>
+                                                    <use class="fr-artwork-minor" href="assets/sun.svg#artwork-minor"></use>
+                                                    <use class="fr-artwork-major" href="assets/sun.svg#artwork-major"></use>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="fr-fieldset__element">
+                                        <div class="fr-radio-group fr-radio-rich">
+                                            <input value="dark" type="radio" id="fr-radios-theme-dark"
+                                                name="fr-radios-theme">
+                                            <label class="fr-label" for="fr-radios-theme-dark">Thème sombre</label>
+                                            <div class="fr-radio-rich__pictogram">
+                                                <svg class="fr-artwork" aria-hidden="true" viewBox="0 0 80 80" width="80px" height="80px">
+                                                    <use class="fr-artwork-decorative" href="assets/moon.svg#artwork-decorative"></use>
+                                                    <use class="fr-artwork-minor" href="assets/moon.svg#artwork-minor"></use>
+                                                    <use class="fr-artwork-major" href="assets/moon.svg#artwork-major"></use>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="fr-fieldset__element">
+                                        <div class="fr-radio-group fr-radio-rich">
+                                            <input value="system" type="radio" id="fr-radios-theme-system"
+                                                name="fr-radios-theme">
+                                            <label class="fr-label" for="fr-radios-theme-system">
+                                                Système
+                                                <span class="fr-hint-text">Utilise les paramètres système</span>
+                                            </label>
+                                            <div class="fr-radio-rich__pictogram">
+                                                <svg class="fr-artwork" aria-hidden="true" viewBox="0 0 80 80" width="80px" height="80px">
+                                                    <use class="fr-artwork-decorative" href="assets/system.svg#artwork-decorative"></use>
+                                                    <use class="fr-artwork-minor" href="assets/system.svg#artwork-minor"></use>
+                                                    <use class="fr-artwork-major" href="assets/system.svg#artwork-major"></use>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.10.2/dist/dsfr.module.min.js"></script>
+    <script type="text/javascript" nomodule src="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.10.2/dist/dsfr.nomodule.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

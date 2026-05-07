@@ -1,0 +1,155 @@
+/* Styles généraux et utilitaires */
+#colorMappingArea, #resultArea { 
+    display: none; 
+}
+
+/* Alignement parfait des en-têtes (Label / Toggle) */
+.box-header-align {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px; /* Force la hauteur exacte pour les deux colonnes */
+}
+
+/* Zone de dépôt (Dropzone) */
+.custom-drop-zone {
+    border: 2px dashed var(--border-action-high-blue-france);
+    background-color: var(--background-alt-blue-france);
+    border-radius: 0.25rem;
+    padding: 3rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    margin-bottom: 2rem;
+}
+
+.custom-drop-zone:hover {
+    background-color: var(--background-contrast-blue-france);
+}
+
+.custom-drop-zone.dragover {
+    background-color: var(--background-active-blue-france);
+    border-color: var(--background-active-blue-france);
+    color: white;
+}
+
+/* Lignes de sélection des couleurs */
+.color-mapping-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-default-grey);
+    background-color: var(--background-default-grey);
+}
+
+.color-mapping-row:last-child { 
+    border-bottom: none; 
+}
+
+/* Badges de détection automatique */
+.badge-detect {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid;
+}
+
+.badge-detect-major {
+    background-color: rgba(0, 0, 145, 0.08);
+    color: #000091;
+    border-color: rgba(0, 0, 145, 0.2);
+}
+
+.badge-detect-minor {
+    background-color: rgba(225, 0, 15, 0.08);
+    color: #E1000F;
+    border-color: rgba(225, 0, 15, 0.2);
+}
+
+.badge-detect-decorative {
+    background-color: rgba(0, 0, 145, 0.04);
+    color: #6a6af4;
+    border-color: rgba(0, 0, 145, 0.12);
+}
+
+.color-preview-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default-grey);
+    margin-right: 1rem;
+    flex-shrink: 0;
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                      linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                      linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                      linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 10px 10px;
+}
+
+/* Zone d'aperçu du pictogramme */
+.preview-svg-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    background-color: var(--background-alt-grey);
+    border-radius: 0.25rem;
+    transition: background-color 0.3s, border-color 0.3s;
+    height: 340px; /* Fixé en pixels pour alignement exact */
+    width: 100%;
+    /* Variables artwork explicites pour le mode clair */
+    --artwork-major-blue-france: #000091;
+    --artwork-minor-red-marianne: #E1000F;
+    --artwork-decorative-blue-france: #ECECFF;
+}
+
+#svgPreview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#svgPreview svg {
+    width: 150px !important;
+    height: 150px !important;
+    transition: all 0.3s ease;
+}
+
+/* Simulation du mode sombre */
+.preview-svg-container.dark-theme-preview {
+    background-color: #161616;
+    --artwork-major-blue-france: #8585F6;
+    --artwork-minor-red-marianne: #F95C5E;
+    --artwork-decorative-blue-france: #1B1B35;
+}
+
+/* Zone de code (Textarea style) */
+.custom-code-area {
+    font-family: monospace; 
+    font-size: 0.85rem; 
+    resize: none;
+    background-color: var(--background-contrast-grey);
+    border-radius: 0.25rem 0.25rem 0 0;
+    height: 340px !important; /* Fixé à la même hauteur que l'aperçu */
+}
+
+/* Boutons carrés (Copier / Télécharger) */
+.btn-square-icon {
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+.btn-square-icon span {
+    margin: 0;
+}
